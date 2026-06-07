@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${type == 'register'} ? '注册验证码' : '重置密码验证码'">验证码</title>
+    <style>
+        .container {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .header {
+            background-color: #4a90e2;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .content {
+            background-color: white;
+            padding: 30px;
+        }
+        .code {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4a90e2;
+            letter-spacing: 4px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .tip {
+            color: #666;
+            font-size: 14px;
+        }
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2 th:text="${type == 'register'} ? '欢迎注册' : '密码重置'">欢迎注册</h2>
+        </div>
+        <div class="content">
+            <p>亲爱的用户：</p>
+            <p>您的验证码为：</p>
+            <div class="code" th:text="${code}">123456</div>
+            <p class="tip">该验证码 5 分钟内有效，请尽快使用。</p>
+            <p class="tip">如非本人操作，请忽略此邮件。</p>
+        </div>
+        <div class="footer">
+            <p>此邮件由系统自动发送，请勿回复</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -9,7 +9,11 @@ import com.myweb.backend.pojo.User;
 import com.myweb.backend.pojo.UserSkill;
 import com.myweb.backend.pojo.UserSkin;
 import com.myweb.backend.pojo.UserUsingSkill;
+import com.myweb.backend.service.user.EmailCodeService;
 import com.myweb.backend.service.user.account.RegisterService;
+import com.myweb.backend.utils.exception.ErrorCode;
+import com.myweb.backend.utils.form.EmailRegisterForm;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,6 +35,9 @@ public class RegisterServiceImpl implements RegisterService {
     private UserSkillMapper userSkillMapper;
     @Autowired
     private UserUsingSkillMapper userUsingSkillMapper;
+    @Autowired
+    private EmailCodeService emailCodeService;
+
     @Override
     public Map<String, String> register(String username, String password, String confirmedPassword) {
         Map<String, String> map = new HashMap<>();
@@ -86,6 +93,84 @@ public class RegisterServiceImpl implements RegisterService {
         UserUsingSkill userUsingSkill = new UserUsingSkill(null, user.getId(), null, null, null);
         userUsingSkillMapper.insert(userUsingSkill);
         map.put("success_message","success");
+        return map;
+    }
+
+    @Override
+    public Map<String, String> registerByEmail(EmailRegisterForm form) {
+        Map<String, String> map = new HashMap<>();
+        try {
+            String email = form.getEmail();
+            String code = form.getCode();
+            String username = form.getUsername();
+            String password = form.getPassword();
+            String confirmedPassword = form.getConfirmedPassword();
+
+            if (StringUtils.isEmpty(email)) {
+                map.put("success_message", "邮箱不能为空");
+                return map;
+            }
+            if (StringUtils.isEmpty(code)) {
+                map.put("success_message", "验证码不能为空");
+                return map;
+            }
+            if (username == null || username.length() == 0) {
+                map.put("success_message", "用户名不能为空");
+                return map;
+            }
+            if (password == null || confirmedPassword == null || password.length() == 0 || confirmedPassword.length() == 0) {
+                map.put("success_message", "密码不能为空");
+                return map;
+            }
+            if (username.length() >= 100) {
+                map.put("success_message", "用户名长度不能超100");
+                return map;
+            }
+            if (password.length() >= 100) {
+                map.put("success_message", "密码长度不能超过100");
+                return map;
+            }
+            if (!password.equals(confirmedPassword)) {
+                map.put("success_message", ErrorCode.PASSWORD_NOT_MATCH.getMsg());
+                return map;
+            }
+
+            QueryWrapper<User> emailQuery = new QueryWrapper<>();
+            emailQuery.eq("email", email);
+            List<User> emailUsers = userMapper.selectList(emailQuery);
+            if (!emailUsers.isEmpty()) {
+                map.put("success_message", ErrorCode.EMAIL_ALREADY_EXISTS.getMsg());
+                return map;
+            }
+
+            QueryWrapper<User> usernameQuery = new QueryWrapper<>();
+            usernameQuery.eq("username", username);
+            List<User> usernameUsers = userMapper.selectList(usernameQuery);
+            if (!usernameUsers.isEmpty()) {
+                map.put("success_message", "用户名已存在");
+                return map;
+            }
+
+            emailCodeService.verifyCode(email, code, "register", true);
+
+            String photo = "https://cdn.acwing.com/media/user/profile/photo/114553_lg_4052a8b40c.jpg";
+            String encodePassword = passwordEncoder.encode(password);
+
+            User user = new User(null, username, encodePassword, email, 1500, photo, null, 0, 0, null);
+            userMapper.insert(user);
+            User user1 = userMapper.selectOne(usernameQuery);
+            UserSkin userSkin = new UserSkin(null, user1.getId(), 6);
+            UserSkill userSkill = new UserSkill(null, user1.getId(), null);
+            userSkinMapper.insert(userSkin);
+            userSkillMapper.insert(userSkill);
+
+            UserUsingSkill userUsingSkill = new UserUsingSkill(null, user.getId(), null, null, null);
+            userUsingSkillMapper.insert(userUsingSkill);
+
+            map.put("success_message", "success");
+        } catch (Exception e) {
+            map.put("success_message", e.getMessage());
+        }
         return map;
     }
 }

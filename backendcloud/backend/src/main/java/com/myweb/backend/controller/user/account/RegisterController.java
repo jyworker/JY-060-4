@@ -1,8 +1,10 @@
 package com.myweb.backend.controller.user.account;
 
 import com.myweb.backend.service.user.account.RegisterService;
+import com.myweb.backend.utils.form.EmailRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,6 +23,11 @@ public class RegisterController {
         String confirmPassword = map.get("confirmPassword");
         System.out.println(map);
         return registerService.register(username, password, confirmPassword);
+    }
+
+    @PostMapping("/api/user/account/register/email")
+    public Map<String, String> registerByEmail(@RequestBody EmailRegisterForm form) {
+        return registerService.registerByEmail(form);
     }
 
 }

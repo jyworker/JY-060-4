@@ -1,7 +1,11 @@
 package com.myweb.backend.service.user.account;
 
+import com.myweb.backend.utils.form.EmailRegisterForm;
+
 import java.util.Map;
 
 public interface RegisterService {
     Map<String, String> register(String username, String password, String confirmedPassword);
+
+    Map<String, String> registerByEmail(EmailRegisterForm form);
 }
